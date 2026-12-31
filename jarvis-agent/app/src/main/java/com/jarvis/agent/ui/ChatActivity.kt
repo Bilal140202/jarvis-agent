@@ -139,6 +139,7 @@ class ChatActivity : android.app.Activity() {
             }
 
             setContentView(R.layout.activity_main)
+            com.jarvis.agent.UpdateChecker.check(this)
 
             // ── Chat UI ──
             messageList = findViewById(R.id.messageList)
