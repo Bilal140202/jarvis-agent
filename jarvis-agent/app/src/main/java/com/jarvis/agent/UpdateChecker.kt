@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -34,8 +35,10 @@ object UpdateChecker {
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 val json = JSONObject(body)
                 val remoteCode = json.optInt("versionCode", 0)
-                val localCode = activity.packageManager
-                    .getPackageInfo(activity.packageName, 0).longVersionCode
+                val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
+                @Suppress("DEPRECATION")
+                val localCode = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode
+                    else info.versionCode.toLong()
                 if (remoteCode > localCode) {
                     val name = json.optString("versionName", "")
                     val apkUrl = json.optString("apkUrl", "")
@@ -57,7 +60,7 @@ object UpdateChecker {
                         }
                     }
                 }
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
                 // Silent: offline, bad JSON, or host down — try again tomorrow.
             }
         }.start()
